@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu - Devine l'Animal du Québec</title>
+<style>
+body { font-family: Arial,sans-serif; background: #4DA8DA; color:#fff; text-align:center; }
+.container { background:#f0f8ff; color:#000; margin:30px auto; padding:30px; max-width:700px; border-radius:20px; }
+button, select { padding:10px 20px; margin:10px; border-radius:15px; border:none; font-weight:bold; cursor:pointer; }
+button { background:#F4D03F; transition:0.3s; }
+button:hover { background:#f1c40f; }
+.score-board { margin-top:20px; font-size:20px; }
+#end-animation { display:none; font-size:28px; color:#28B463; animation:bounce 1s infinite alternate; }
+@keyframes bounce { from {transform:translateY(0);} to {transform:translateY(-20px);} }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🎵 Devine l'Animal</h1>
+<div id="quiz-container">
+<div id="question">Clique sur "Jouer le son" pour commencer !</div>
+<button onclick="playSound()">▶ Jouer le son</button><br>
+<select id="answer"><option value="">Choisis une réponse</option></select><br>
+<button onclick="checkAnswer()">Valider</button>
+<div id="result"></div>
+</div>
+
+<div class="score-board">Pointage : <span id="score">0</span></div>
+<div id="end-animation">🎉 Bravo ! Fin du jeu ! 🎉</div>
+</div>
+
+<script>
+// Questions avec vrais sons d’animaux accessibles
+const questions = [
+    {animals:["Loup","Orignal","Geai bleu"], correct:"Loup", sound:"https://www.soundjay.com/wolf-sound.mp3"},
+    {animals:["Castor","Renard","Hibou"], correct:"Hibou", sound:"https://www.soundjay.com/owl-sound.mp3"},
+    {animals:["Écureuil","Merle","Ours"], correct:"Ours", sound:"https://www.soundjay.com/bear-sound.mp3"},
+    {animals:["Caribou","Pygargue","Renard"], correct:"Pygargue", sound:"https://www.soundjay.com/eagle-sound.mp3"},
+    {animals:["Hirondelle","Orignal","Renard"], correct:"Hirondelle", sound:"https://www.soundjay.com/bird-sound.mp3"}
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    if(current>=questions.length) return endGame();
+    let q=questions[current];
+    document.getElementById("question").innerText="Question "+(current+1)+" : Quel animal fait ce son ?";
+    let select=document.getElementById("answer");
+    select.innerHTML='<option value="">Choisis une réponse</option>';
+    q.animals.forEach(a=>{let option=document.createElement("option"); option.value=a; option.text=a; select.add(option);});
+    document.getElementById("result").innerText="";
+}
+
+function playSound() {
+    if(current>=questions.length) return;
+    let audio=new Audio(questions[current].sound);
+    audio.play();
+}
+
+function checkAnswer() {
+    if(current>=questions.length) return;
+    let answer=document.getElementById("answer").value;
+    if(answer==="") return alert("Choisis une réponse !");
+    let q=questions[current];
+    if(answer===q.correct){score++; document.getElementById("result").innerText="Bravo ! Correct 🎉"; document.getElementById("result").style.color="green";}
+    else {document.getElementById("result").innerText="Oups ! Mauvaise réponse 😅"; document.getElementById("result").style.color="red";}
+    current++;
+    loadQuestion();
+}
+
+function endGame(){
+    document.getElementById("quiz-container").style.display="none";
+    document.getElementById("end-animation").style.display="block";
+    alert("Le jeu est terminé ! Ton score final est : "+score+"/"+questions.length);
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
